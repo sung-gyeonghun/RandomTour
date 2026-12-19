@@ -36,7 +36,7 @@ const descriptions = {
 };
 const abbreviations = {충청북도:'충북',충청남도:'충남',경상북도:'경북',경상남도:'경남',전남광주통합특별시:'전남광주'};
 const shortName = area => abbreviations[area.name] ?? area.name.slice(0,2);
-const overview = {x:235,y:302,z:1};
+let overview = {x:235,y:302,z:1};
 let view = overview;
 let width,height,unit,ratio,level;
 let visible = [], hits = [];
@@ -54,9 +54,15 @@ const islands = [
 ];
 const mobile = () => width<=850 && height>550;
 
+// Frame the mainland on phones. The western islands remain accessible on zoom.
+const compactOverview = () => mobile() && view.z === 1;
+const westInset = 55;
+
 function resize() {
   width = map.clientWidth;
   height = map.clientHeight;
+  overview = {x:mobile() ? 278 : 235, y:302, z:1};
+  if (view.z === 1) view = overview;
   ratio = Math.min(devicePixelRatio,2);
   map.width = width*ratio;
   map.height = height*ratio;
@@ -64,7 +70,7 @@ function resize() {
 }
 
 function render() {
-  const base = Math.min((width-24)/466,(height-(height>550 ? 172 : 36))/605);
+  const base = Math.min((width-24)/(mobile() ? 408 : 466),(height-(height>550 ? 172 : 36))/605);
   unit = base*view.z;
   level = view.z<2 ? 0 : view.z<6 ? 1 : 2;
   $('#level span').textContent = tiers[level];
@@ -79,6 +85,11 @@ function render() {
   ctx.save();
   ctx.translate(width/2-view.x*unit,height/2-view.y*unit);
   ctx.scale(unit,unit);
+  if (compactOverview()) {
+    ctx.beginPath();
+    ctx.rect(westInset,0,500,605);
+    ctx.clip();
+  }
   ctx.lineJoin = 'round';
   ctx.lineWidth = 1/unit;
   ctx.strokeStyle = '#e0bba4';
@@ -173,6 +184,7 @@ function at(x,y) {
   const label = hits.find(h=>Math.abs(h.x-x)<=h.half && Math.abs(h.y-y)<=10);
   if (label) return label.area;
   const [a,b] = world(x,y);
+  if (compactOverview() && a<westInset) return;
   ctx.save();
   ctx.resetTransform();
   const area = visible.find(({path,bounds:[l,t,r,d]}) =>
@@ -190,7 +202,7 @@ function fly(target, duration=850) {
     const ease = t*t*(3-2*t);
     const z = from.z*(target.z/from.z)**ease;
     const pan = target.z===from.z ? ease : (1/from.z-1/z)/(1/from.z-1/target.z);
-    view = {z,x:from.x+(target.x-from.x)*pan,y:from.y+(target.y-from.y)*pan};
+    view = t===1 && target.z===1 ? overview : {z,x:from.x+(target.x-from.x)*pan,y:from.y+(target.y-from.y)*pan};
     render();
     if (t<1) animation=requestAnimationFrame(frame);
   }
