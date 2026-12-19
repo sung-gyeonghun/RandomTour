@@ -56,12 +56,19 @@ const mobile = () => width<=850 && height>550;
 
 // Frame the mainland on phones. The western islands remain accessible on zoom.
 const compactOverview = () => mobile() && view.z === 1;
-const westInset = 55;
+const overviewFrame = new Path2D('M120 0H590V605H90V150H120Z');
+function overviewScale() {
+  // Reserve room for the header and the bottom controls, including the Jeju label.
+  if (mobile()) return Math.min((width-24)/408,(height-222)/605);
+  return Math.min((width-24)/466,(height-(height>550 ? 172 : 36))/605);
+}
 
 function resize() {
   width = map.clientWidth;
   height = map.clientHeight;
-  overview = {x:mobile() ? 278 : 235, y:302, z:1};
+  overview = mobile()
+    ? {x:284, y:302+34/overviewScale(), z:1}
+    : {x:235, y:302, z:1};
   if (view.z === 1) view = overview;
   ratio = Math.min(devicePixelRatio,2);
   map.width = width*ratio;
@@ -70,8 +77,7 @@ function resize() {
 }
 
 function render() {
-  const base = Math.min((width-24)/(mobile() ? 408 : 466),(height-(height>550 ? 172 : 36))/605);
-  unit = base*view.z;
+  unit = overviewScale()*view.z;
   level = view.z<2 ? 0 : view.z<6 ? 1 : 2;
   $('#level span').textContent = tiers[level];
   ctx.setTransform(ratio,0,0,ratio,0,0);
@@ -85,11 +91,7 @@ function render() {
   ctx.save();
   ctx.translate(width/2-view.x*unit,height/2-view.y*unit);
   ctx.scale(unit,unit);
-  if (compactOverview()) {
-    ctx.beginPath();
-    ctx.rect(westInset,0,500,605);
-    ctx.clip();
-  }
+  if (compactOverview()) ctx.clip(overviewFrame);
   ctx.lineJoin = 'round';
   ctx.lineWidth = 1/unit;
   ctx.strokeStyle = '#e0bba4';
@@ -184,10 +186,10 @@ function at(x,y) {
   const label = hits.find(h=>Math.abs(h.x-x)<=h.half && Math.abs(h.y-y)<=10);
   if (label) return label.area;
   const [a,b] = world(x,y);
-  if (compactOverview() && a<westInset) return;
   ctx.save();
   ctx.resetTransform();
-  const area = visible.find(({path,bounds:[l,t,r,d]}) =>
+  const inside = !compactOverview() || ctx.isPointInPath(overviewFrame,a,b);
+  const area = inside && visible.find(({path,bounds:[l,t,r,d]}) =>
     a>=l && a<=r && b>=t && b<=d && ctx.isPointInPath(path,a,b,'evenodd'));
   ctx.restore();
   return area;
