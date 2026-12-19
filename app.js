@@ -260,7 +260,7 @@ function placeButton(id,place,date) {
   text.textContent = place.name;
   const note = document.createElement('small');
   const availability = region.restriction ? '방문 제한' :
-    closedReason(region,place,date) || (tasks.length ? '미션 '+tasks.length+'개' : '장소 정보');
+    closedReason(region,place,date) || (tasks.length ? '미션 가능' : '장소 정보');
   note.textContent = place.kind+' · '+availability;
   text.append(note);
   button.append(text);
@@ -282,7 +282,9 @@ function inspect(area) {
   const date = currentVisit();
   const towns = seasonalIds ? area.ids.filter(id=>seasonalIds.has(id)) : area.ids;
   $('#detail').textContent = current===2 ? townIntro(id,date) :
-    (current===0 ? descriptions[shortName(area)]+' ' : '')+(date.season ? date.season.name+' 미션 가능 지역 ' : '읍·면·동 ')+towns.length+'곳';
+    (current===0 ? descriptions[shortName(area)]+' ' : '')+
+    (date.season ? (towns.length ? date.season.name+' 미션이 있는 동네예요.' : '선택한 날짜에 가능한 미션이 없어요.') :
+      current===0 ? '' : '궁금한 동네를 선택해 보세요.');
   const restriction = current===2 && catalog[id].restriction;
   $('#restriction').hidden = !restriction;
   if (restriction) {
@@ -306,7 +308,7 @@ function inspect(area) {
     }
     if (list.length>4) {
       const all = document.createElement('button');
-      all.textContent = '전체 '+list.length+'곳 보기';
+      all.textContent = '전체 보기';
       all.onclick = () => openDirectory(area.ids);
       nearby.append(all);
     }
@@ -403,7 +405,7 @@ function previewFilter() {
     '계절을 선택하지 않으면 일반 미션만 뽑아요.';
   const count = drawPool(date).length;
   apply.disabled = !count;
-  apply.textContent = count ? count.toLocaleString()+'개 지역에 적용하기' : '추첨 가능한 지역이 없어요';
+  apply.textContent = count ? '적용하기' : '추첨 가능한 지역이 없어요';
 }
 
 filterButton.onclick = () => {
@@ -452,7 +454,7 @@ function updateFilter(seasonOnly) {
 function updateStatus() {
   const date = currentVisit();
   $('#status').textContent = seasonalIds ?
-    date.iso+' · '+date.season.name+' 미션 '+seasonalIds.size.toLocaleString()+'곳' : '지도에서 궁금한 지역을 눌러보세요';
+    date.iso+' · '+date.season.name+' 한정 미션' : '지도에서 궁금한 지역을 눌러보세요';
 }
 const allIds = catalog.map((_,id)=>id);
 let scope = allIds;
@@ -475,8 +477,11 @@ function refreshDirectory() {
     if (catalog[id].places.some(p=>!p.manual && missionsFor(catalog[id],p,date).length)) eligible.push(id);
     else info.push(id);
   }
-  $('#summary').textContent = date.season ? date.season.name+' 한정 미션 · '+eligible.length.toLocaleString()+'곳 추첨 가능' :
-    ids.length.toLocaleString()+'개 지역 중 '+eligible.length.toLocaleString()+'곳 추첨 가능';
+  const summary = $('#summary');
+  summary.textContent = !ids.length ? '조건에 맞는 지역이 없어요.' :
+    !eligible.length ? '선택한 날짜에는 장소 정보만 볼 수 있어요.' :
+    date.season ? date.season.name+' 한정 미션' : '';
+  summary.hidden = !summary.textContent;
   const list = $('#matches');
   list.replaceChildren();
   for (const id of eligible.concat(info).slice(0,limit)) {
