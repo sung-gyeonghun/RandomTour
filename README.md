@@ -1,13 +1,28 @@
-# 랜덤 국내 여행 🎲
+<div align="center">
 
-**[지금 여행지 뽑기 →](https://sung-gyeonghun.github.io/RandomTour/)**
+<a href="https://sung-gyeonghun.github.io/RandomTour/"><img src="assets/apple-touch-icon.png" width="94" alt="주사위 지도 핀"></a>
 
-이번 주말 어디로 갈지 고민될 때, 지도 위에서 여행지 한 곳과 그곳에서 해볼 미션 하나를 뽑아보세요. 회원가입 없이 모바일과 PC에서 바로 사용할 수 있어요.
+# 랜덤 국내 여행
+
+**이번 주말, 어디로 떠날까?**
+
+주사위를 굴리면 여행지 한 곳과 그곳에서 할 미션이 정해져요.<br>
+봉평장에서 메밀전병 먹기부터 남해에서 웃는 탈 표정 따라 하기까지!
+
+<img src="assets/regions.svg" alt="지역 3,559개"> <img src="assets/places.svg" alt="장소 10,187곳"> <img src="assets/missions.svg" alt="미션 12,380개">
+
+**[🎲 지금 여행지 뽑기](https://sung-gyeonghun.github.io/RandomTour/)**　·　[🗺️ 사용법](#여행지-뽑는-법)　·　[💬 정보 제보](https://github.com/sung-gyeonghun/RandomTour/issues/new)
+
+<a href="https://sung-gyeonghun.github.io/RandomTour/"><img src="assets/preview.png" width="820" alt="흰색 대한민국 지도와 살구색 랜덤 뽑기 버튼이 있는 웹사이트 첫 화면"></a>
+
+회원가입 없이 모바일과 PC에서 바로 이용할 수 있어요.
+
+</div>
 
 ## 여행지 뽑는 법
 
 1. **랜덤 뽑기**를 누르면 약 5초 뒤 당첨된 지역으로 지도가 확대돼요.
-2. **오늘의 미션**을 확인하세요. 봉평장에서 메밀전병 먹기, 남해탈공연박물관에서 웃는 탈 표정 따라 하기처럼 그곳에서 할 수 있는 일이 나와요.
+2. **오늘의 미션**을 확인하세요. 마음에 들면 여행지와 미션을 함께 캡처해 친구에게 보내보세요.
 3. 다른 활동이 궁금하면 **미션 다시 뽑기**를, 출발할 준비가 됐다면 **길찾기**를 눌러주세요. 네이버지도, 카카오맵, 티맵, 구글 지도 중 선택할 수 있어요. 기기에 따라 검색 화면이나 앱 설치 페이지가 열릴 수 있어요.
 
 ## 원하는 여행 찾기
